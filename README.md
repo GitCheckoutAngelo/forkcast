@@ -74,3 +74,48 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Deploying to Cloudflare Workers
+
+The app deploys to Cloudflare Workers via the [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare). Config lives in `wrangler.jsonc` and `open-next.config.ts`.
+
+### 1. Log in to Cloudflare
+
+```bash
+npx wrangler login
+```
+
+### 2. Add secrets
+
+Each command prompts you to paste the value:
+
+```bash
+npx wrangler secret put SUPABASE_SECRET_KEY
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler secret put RECIPE_SEARCH_PROVIDERS
+npx wrangler secret put TAVILY_API_KEY   # optional
+```
+
+The `NEXT_PUBLIC_*` variables are baked in at build time from `.env.local`, so they don't need to be added as secrets.
+
+### 3. Deploy
+
+```bash
+npm run deploy
+```
+
+This builds the app and publishes it to `https://forkcast.<your-subdomain>.workers.dev`.
+
+### 4. Allow the URL in Supabase
+
+In Supabase → Authentication → URL Configuration, set the Site URL (or add a Redirect URL) to your Workers URL so login works in production.
+
+### Testing locally in the Workers runtime
+
+```bash
+npm run preview
+```
+
+Runs the production build locally on [http://localhost:8787](http://localhost:8787), using Cloudflare's runtime instead of Node.
+
+> Note: OpenNext's support for Next.js 16 `proxy.ts` (used here for auth) is marked experimental. After deploying, sanity-check that logging in and out works.
